@@ -74,5 +74,62 @@
         do: [[0, 'run', 2, 3.8, 4.4, 1.2], [0, 'run', 1, 12.9, 7.2, 1.2], [0, 'run', 3, 9.8, 2.2], [0.9, 'pass', 2], [2.5, 'pass', 3], [3.25, 'attack']],
       },
     },
+    // full court, attacking: x is the width, y runs from 28 (our baseline) to 0
+    fullcourt: {
+      outlet: {
+        len: 8, ask: 0.9, ball: 4, att: [[10.6, 23.4], [13.4, 19.6], [1.6, 19.4], [4.6, 24], [7.5, 26]],
+        def: [[9.4, 21], [6.5, 26.5], [6.5, 23.8], [7.3, 24.4], [6.4, 24.1]],
+        do: [[0, 'run', 0, 13.2, 21.4], [0, 'run', 1, 13.8, 3.4, 1.1], [0, 'run', 2, 1.2, 3.4, 1.1], [1, 'pass', 0], [1.9, 'run', 0, 10.7, 13.1], [1.7, 'run', 3, 4.5, 9], [1.7, 'run', 4, 7.5, 9], [3.2, 'pass', 1], [4.4, 'attack']],
+      },
+      twoone: {
+        len: 6, ask: 1, ball: 0, att: [[6.2, 17], [11.6, 16.4]], def: [[7.5, 5], [9, 21]], roles: ['ball', 'man'],
+        do: [[0, 'run', 0, 6.3, 7.4], [0, 'run', 1, 11, 3.2, 1.05], [1.95, 'pass', 1], [2.9, 'attack']],
+      },
+      threetwo: {
+        len: 7, ask: 1.6, ball: 0, att: [[7.5, 17], [13.6, 16.2], [1.4, 16.2]], def: [[7.5, 6.4], [7.5, 2.6], [3, 21]], roles: ['ball', 'basket', 'man'],
+        do: [[0, 'run', 0, 7.5, 7.2], [0, 'run', 1, 12.6, 3.4, 1.05], [0, 'run', 2, 2.4, 3.4, 1.05], [2.1, 'pass', 1], [3, 'attack']],
+      },
+      phasetwo: {
+        len: 7, ask: 2.4, ball: 0, att: [[7.5, 16], [13.8, 13], [1.2, 13], [4, 20], [10, 21.5]],
+        def: [[7, 7.4], [11.4, 3.6], [2.3, 3], [4.7, 7.3], [8.3, 23]],
+        do: [[0, 'run', 0, 7.5, 10.6, 0.97], [0, 'run', 1, 14.2, 4], [0, 'run', 2, 0.8, 4], [0, 'run', 3, 2.4, 9.4], [1.5, 'run', 4, 11.4, 3.4, 1.02], [3, 'pass', 4], [4, 'attack']],
+      },
+    },
+  };
+
+  // Defence. The scene plays to `ask`, then you place the `mover` and the attack decides for itself.
+  root.DefenceScenes = {
+    basketball: {
+      basketside: {
+        ask: 0.8, mover: 0, wait: 0.6, answer: [10.3, 4.6], att: [[13, 8.4], [7.5, 10.9], [0.8, 2.4]], def: [[13.1, 8.5], [7.5, 9.4], [3, 2.8]], roles: ['man', 'man', 'man'],
+        do: [],
+      },
+      help: {
+        ask: 1, mover: 2, answer: [9.6, 2.6], att: [[13, 8.2], [7.5, 11], [0.9, 6]], def: [[13.9, 8.6], [7.6, 9.6], [4, 3.9]], roles: ['man', 'man', 'man'],
+        do: [[0.5, 'attack']],
+      },
+      helper: {
+        ask: 0.7, mover: 1, wait: 0.5, answer: [12.8, 2.6], att: [[5.8, 8.6], [11.6, 9.3], [14, 2.4]], def: [[2.8, 8.4], [12.2, 6.9], [7.1, 3]], roles: ['man', 'man', 'ball'],
+        do: [[0.4, 'attack']],
+      },
+    },
+    fullcourt: {
+      oneback: {
+        ask: 0.8, mover: 0, par: 99, answer: [7.5, 2.4], att: [[5.4, 18.4], [11, 16.8]], def: [[8.7, 12.2], [8.6, 22.5]], roles: ['man', 'man'],
+        do: [[0, 'run', 0, 6, 4], [0, 'run', 1, 11, 2.6]],
+      },
+      twominds: {
+        ask: 0.5, mover: 0, wait: 0.3, tricks: true, answer: 'stunt', att: [[5.6, 11.5], [11.4, 10.6]], def: [[7.4, 2.9], [9, 19]], roles: ['man', 'man'],
+        do: [[0, 'run', 0, 6, 4], [0, 'run', 1, 11.2, 3]],
+      },
+      twoback: {
+        ask: 0.8, mover: 1, answer: [7.5, 2.4], answerStop: [9.7, 2.5], att: [[7.2, 18.3], [13.9, 16.8], [1.9, 16.4]], def: [[6.4, 8.6], [8.8, 10.4], [2.2, 22.4]], roles: ['ball', 'man', 'man'],
+        do: [[0, 'run', 0, 7.5, 5], [0, 'run', 1, 12.4, 2.8], [0, 'run', 2, 2.6, 2.8]],
+      },
+      sprint: {
+        ask: 0.7, mover: 2, answer: [5, 3], att: [[8.5, 19.2], [13, 17.9], [1.9, 16.9]], def: [[8, 13.5], [13.6, 12.3], [7.2, 18.2]], roles: ['ball', 'man', 'man'],
+        do: [[0, 'run', 0, 8.6, 6], [0, 'run', 1, 13, 3], [0, 'run', 2, 2.4, 2.8]],
+      },
+    },
   };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -4,12 +4,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Who Owns the Space?"
-  description="An interactive board for basketball, soccer and netball. Watch a scene, answer the question, then move the players and see who owns the floor."
+  description="An interactive board for basketball, soccer and netball. Attack or defend, on a half court or the full court, and see who owns the floor."
 >
 <div id="space-board">
 <div class="head"><div class="in">
   <a class="all" href="/play">← All of Play</a>
-  <div class="top"><h1>Who owns the space?</h1><div class="seg" id="sports" role="group" aria-label="Sport"></div></div>
+  <div class="top"><h1>Who owns the space?</h1><div class="ends"><div class="seg" id="sides" role="group" aria-label="Side"><button data-side="attack">Attack</button><button data-side="defend">Defend</button></div><div class="seg" id="sports" role="group" aria-label="Sport"></div></div></div>
   <nav id="kinds" class="kinds" aria-label="Kinds of space"></nav>
 </div></div>
 <div class="stage">
@@ -23,15 +23,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <div class="opts">
       <label><input type="checkbox" id="o-space" checked>Show space</label>
       <label><input type="checkbox" id="o-lanes" checked>Show passes</label>
-      <label><input type="checkbox" id="o-react" checked>Defence reacts</label>
+      <label id="l-react"><input type="checkbox" id="o-react" checked>Defence reacts</label>
     </div>
+    <fieldset id="pol" class="opts" hidden><legend>Your team-mate</legend><label><input type="radio" name="pol" value="protect" checked>Protects the basket</label><label><input type="radio" name="pol" value="stop">Stops the ball</label></fieldset>
   </section>
   <section aria-live="polite">
     <h2 id="name"></h2><p class="lead" id="idea"></p>
     <div id="card"><p id="said"></p><div class="act" id="act"></div></div>
     <dl>
-      <div><dt>if the ball attacks now</dt><dd id="m-num"></dd></div>
-      <div><dt>passes that improve it</dt><dd id="m-open"></dd></div>
+      <div><dt id="t-num"></dt><dd id="m-num"></dd></div>
+      <div><dt id="t-open"></dt><dd id="m-open"></dd></div>
       <div><dt>of the floor is ours</dt><dd id="m-own"></dd></div>
     </dl>
     <div class="rung" id="rung" aria-hidden="true"></div>
@@ -41,9 +42,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </section>
 </div>
 <div class="notes"><div class="in">
-  <p><b>Green and stone floor</b>Green is where our team arrives first. Stone is where the defence does. Pale floor is a coin toss.</p>
-  <p><b>Passing lines</b>Solid orange gives us better numbers than attacking now. Dashed arrives, but improves nothing. No line means it gets cut out.</p>
-  <p><b>What this is</b>A teaching model. The numbers count attackers against the defenders who can get to the ball's path in time. The soccer keeper is not counted. Everyone runs at the same top speed unless they sprint, and the defence follows simple marking rules. It is not tracking data from real games.</p>
+  <p><b>Green and stone floor</b>Green is where our team arrives first. Stone is where the other team does. Pale floor is a coin toss.</p>
+  <p><b>Passing lines</b><span id="f-pass"></span></p>
+  <p><b>What this is</b>A teaching model. The numbers count attackers against the defenders who can get to the ball's path in time. The soccer keeper is not counted. When you defend, the attack takes the best numbers it can see, and you hold if it never gets an overlap. We assume a good stunt makes the ball carrier pause for about half a second. Everyone runs at the same top speed unless they sprint, and the defence follows simple marking rules. It is not tracking data from real games.</p>
 </div></div>
 </div>
 </BaseLayout>
@@ -83,6 +84,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   .track svg{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;background:var(--cream)}
   .track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
   .track:focus-within{outline:3px solid #d97706;outline-offset:2px;border-radius:10px}
+  .ends{display:flex;flex-wrap:wrap;gap:10px}
+  #pol{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;border:0;margin:0;padding:0;font-size:15px}#pol legend{float:left;font-weight:700;padding:0;margin-right:18px;line-height:44px}#pol input{accent-color:#d97706}
+  [hidden]{display:none!important}
+  &.choose #board{cursor:crosshair}
   .cap{font-size:13px;color:var(--soft);margin:6px 0 0 66px}
   .opts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px}
   .opts label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer}
@@ -105,6 +110,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   .notes{background:var(--paint);padding:26px max(4vw,16px)}
   .notes .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:15px}
   .notes b{display:block;margin-bottom:3px}.notes p{margin:0}
-  @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}.notes .in{grid-template-columns:minmax(0,1fr);gap:16px}.seg button{padding:0 13px}#card{min-height:0}}
+  @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}.notes .in{grid-template-columns:minmax(0,1fr);gap:16px}.seg button{padding:0 13px}#card{min-height:0}.seg button{font-size:14px;padding:0 12px}
+  &.tall .stage{display:flex;flex-direction:column;align-items:stretch}&.tall .stage section{display:contents}&.tall #card{order:-1;min-height:176px}&.tall #board{width:min(100%,calc(66vh*.5667));align-self:center}&.tall .stage h2{margin:0 0 -12px}&.tall .stage .lead,&.tall .stage dl,&.tall .stage .rung,&.tall .stage .rk,&.tall .stage .cap,&.tall .stage .opts,&.tall .stage .bar,&.tall .stage .coach{margin-top:0;margin-bottom:0}}
 }
 </style>
