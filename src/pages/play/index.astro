@@ -22,6 +22,14 @@ import { puzzles, typeLabel } from '../../data/puzzles';
       Start with puzzle 1 →
     </a>
 
+    <a href="/play/space" id="space-card"
+       class="block bg-[#006437] text-white rounded-3xl p-6 mb-10 hover:bg-emerald-900 transition-colors">
+      <p class="font-bold text-xl mb-1">Who owns the space? →</p>
+      <p class="text-emerald-50">
+        A moving board for basketball, soccer and netball. Watch a scene, answer the question, then move the players yourself.
+      </p>
+    </a>
+
     <div class="grid gap-3 sm:grid-cols-2">
       {puzzles.map((puzzle, i) => (
         <a href={`/play/${puzzle.id}`} data-puzzle={puzzle.id}
