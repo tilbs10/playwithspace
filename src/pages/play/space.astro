@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Who Owns the Space?"
+  description="An interactive board for basketball, soccer and netball. Watch a scene, answer the question, then move the players and see who owns the floor."
+>
+<div id="space-board">
+<div class="head"><div class="in">
+  <a class="all" href="/play">← All of Play</a>
+  <div class="top"><h1>Who owns the space?</h1><div class="seg" id="sports" role="group" aria-label="Sport"></div></div>
+  <nav id="kinds" class="kinds" aria-label="Kinds of space"></nav>
+</div></div>
+<div class="stage">
+  <section aria-label="Board">
+    <div id="board"><canvas id="heat" aria-hidden="true"></canvas><svg id="art" role="group" aria-label="Tactics board. Use Tab to reach a player, arrow keys to move them, Enter to pass to an attacker."></svg></div>
+    <div class="bar">
+      <button id="play" aria-label="Play"></button>
+      <div class="track"><svg id="spark" preserveAspectRatio="none" viewBox="0 0 100 52" aria-hidden="true"></svg><input id="scrub" type="range" min="0" value="0" aria-label="Scene position"></div>
+    </div>
+    <p class="cap" id="cap"></p>
+    <div class="opts">
+      <label><input type="checkbox" id="o-space" checked>Show space</label>
+      <label><input type="checkbox" id="o-lanes" checked>Show passes</label>
+      <label><input type="checkbox" id="o-react" checked>Defence reacts</label>
+    </div>
+  </section>
+  <section aria-live="polite">
+    <h2 id="name"></h2><p class="lead" id="idea"></p>
+    <div id="card"><p id="said"></p><div class="act" id="act"></div></div>
+    <dl>
+      <div><dt>if the ball attacks now</dt><dd id="m-num"></dd></div>
+      <div><dt>passes that improve it</dt><dd id="m-open"></dd></div>
+      <div><dt>of the floor is ours</dt><dd id="m-own"></dd></div>
+    </dl>
+    <div class="rung" id="rung" aria-hidden="true"></div>
+    <p class="rk" id="rk">Best numbers on the left. Hunt the overlap.</p>
+    <p class="coach"><b>Coach it:</b> <span id="coach"></span></p>
+    <p class="coach">Read more: <a id="post"></a></p>
+  </section>
+</div>
+<div class="notes"><div class="in">
+  <p><b>Green and stone floor</b>Green is where our team arrives first. Stone is where the defence does. Pale floor is a coin toss.</p>
+  <p><b>Passing lines</b>Solid orange gives us better numbers than attacking now. Dashed arrives, but improves nothing. No line means it gets cut out.</p>
+  <p><b>What this is</b>A teaching model. The numbers count attackers against the defenders who can get to the ball's path in time. The soccer keeper is not counted. Everyone runs at the same top speed unless they sprint, and the defence follows simple marking rules. It is not tracking data from real games.</p>
+</div></div>
+</div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/space-board/board.js';
+</script>
+
+<style is:global>
+#space-board {
+  --court:#006437;--deep:#064e3b;--leather:#c2410c;--cream:#f6efe2;--paint:#e9dfc6;--line:#8a7a63;--ink:#1c1917;--soft:#57534e;
+  color:var(--ink);font-size:16px;line-height:1.55;
+  .coach a{color:var(--court);font-weight:600;text-decoration:underline}
+  .all{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:#d1fae5}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+  :focus-visible{outline:3px solid #d97706;outline-offset:2px}
+  .head{background:var(--court);color:#fff;padding:22px max(4vw,16px) 0}
+  .in{max-width:1160px;margin:auto}
+  .top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+  h1{font-size:clamp(30px,4.4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+  .seg{display:flex;background:var(--deep);border-radius:99px;padding:4px}
+  .seg button{padding:0 16px;border-radius:99px;font-weight:600;font-size:15px}
+  .seg [aria-pressed=true]{background:#fff;color:var(--court)}
+  .kinds{display:flex;gap:4px;overflow-x:auto;margin-top:18px;scrollbar-width:none}
+  .kinds button{flex:none;padding:10px 16px 12px;border-radius:14px 14px 0 0;font-weight:600;font-size:15px;white-space:nowrap}
+  .kinds [aria-pressed=true]{background:#fafaf9;color:var(--ink)}
+  .stage{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,1fr);gap:28px;padding:24px max(4vw,16px) 40px;max-width:calc(1160px + 8vw);margin:auto;align-items:start}
+  #board{position:relative;background:var(--cream);border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #heat{position:absolute;image-rendering:auto}
+  #art{position:relative;display:block;width:100%;height:auto}
+  .pl{cursor:grab}.pl:active{cursor:grabbing}.pl text{font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .pl:focus{outline:none}.pl:focus-visible .ring{stroke:#d97706;stroke-width:3}
+  .bar{display:flex;gap:14px;align-items:center;margin-top:12px}
+  #play{flex:none;width:52px;height:52px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center}
+  #play svg{width:20px;fill:currentColor}
+  .track{position:relative;flex:1;height:52px}
+  .track svg{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;background:var(--cream)}
+  .track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+  .track:focus-within{outline:3px solid #d97706;outline-offset:2px;border-radius:10px}
+  .cap{font-size:13px;color:var(--soft);margin:6px 0 0 66px}
+  .opts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px}
+  .opts label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer}
+  .opts input{width:20px;height:20px;accent-color:var(--court);margin:0}
+  h2{font-size:25px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;font-weight:800}
+  .lead{margin:0 0 18px;color:var(--soft)}
+  #card{background:var(--cream);border-radius:18px;padding:20px 20px 18px;min-height:190px}
+  #card p{margin:0}#said{font-size:18px;line-height:1.45;font-weight:600}
+  .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .act button{padding:0 20px;border-radius:99px;font-weight:700;font-size:15px;background:var(--court);color:#fff}
+  .act .alt{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+  dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:22px 0 0}
+  dd{margin:0;font-size:31px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  dt{font-size:13px;line-height:1.35;color:var(--soft)}dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
+  .rung{display:flex;gap:6px;margin-top:20px}
+  .rung span{flex:1;text-align:center;padding:9px 2px;border-radius:10px;background:var(--cream);font-size:14px;font-weight:700;white-space:nowrap;color:var(--soft)}
+  .rung .on{background:var(--court);color:#fff}
+  .rk{font-size:13px;color:var(--soft);margin:6px 0 0}
+  .coach{margin:22px 0 0;padding-top:16px;border-top:1px solid #e7e5e4;font-size:15px}
+  .notes{background:var(--paint);padding:26px max(4vw,16px)}
+  .notes .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:15px}
+  .notes b{display:block;margin-bottom:3px}.notes p{margin:0}
+  @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}.notes .in{grid-template-columns:minmax(0,1fr);gap:16px}.seg button{padding:0 13px}#card{min-height:0}}
+}
+</style>
